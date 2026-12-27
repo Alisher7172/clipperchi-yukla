@@ -1,0 +1,9 @@
+{
+  "name": "clipperchi-yukla",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node bot.js",
+    "test": "node --test"
+  }
+}

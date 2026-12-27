@@ -1,0 +1,27 @@
+# The bot with its own Telegram server, so it can send videos up to 2 GB.
+# Fill in .env, then: docker compose up -d --build
+services:
+  telegram:
+    image: aiogram/telegram-bot-api:10.5 # unofficial build of Telegram's open-source server
+    environment:
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:?Set TELEGRAM_API_ID in .env}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?Set TELEGRAM_API_HASH in .env}
+      TELEGRAM_LOCAL: 1
+    # The server reads finished videos straight from the bot's folder.
+    volumes: [telegram:/var/lib/telegram-bot-api, videos:/videos:ro]
+    restart: unless-stopped
+  bot:
+    build: .
+    init: true
+    env_file: .env
+    environment:
+      BOT_API_URL: http://telegram:8081
+      BOT_DB_FILE: /data/bot.db
+      VIDEOS_DIR: /videos
+    volumes: [data:/data, videos:/videos]
+    depends_on: [telegram]
+    restart: unless-stopped
+volumes:
+  data:
+  telegram:
+  videos:

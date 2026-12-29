@@ -15,11 +15,14 @@ function youtubeId(text) {
   return null;
 }
 
+// YouTube adds dubbed sound to many videos. Taking picture and sound separately, and `lang` first, keeps the original language.
+const ORIGINAL_SOUND = ['-f', 'bv+ba/b', '-S', 'lang,res:1080,vcodec:h264,acodec:aac'];
+
 async function ytdlp(id, args) {
   const python = process.platform === 'win32' ? 'python' : 'python3';
   try {
     const { stdout } = await execFile(python, ['-m', 'yt_dlp', '--ignore-config', '--no-playlist', '--no-warnings', '--js-runtimes', 'node',
-      '-S', 'res:1080,vcodec:h264,acodec:aac', '--merge-output-format', 'mp4', ...args, `https://www.youtube.com/watch?v=${id}`], { timeout: 60 * 60_000, maxBuffer: 64 * 1024 * 1024 });
+      ...ORIGINAL_SOUND, '--merge-output-format', 'mp4', ...args, `https://www.youtube.com/watch?v=${id}`], { timeout: 60 * 60_000, maxBuffer: 64 * 1024 * 1024 });
     return stdout;
   } catch (error) {
     // Private, live, age-limited, removed or blocked. The owner sees which one in the log.
